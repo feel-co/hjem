@@ -151,7 +151,7 @@
     '';
 in {
   html = hjemDocs;
-  man = hjemDocs.man;
+  inherit (hjemDocs) man;
   options.json =
     pkgs.runCommand "options.json" {
       meta.description = "List of Hjem options in JSON format.";
