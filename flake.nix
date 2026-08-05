@@ -64,5 +64,7 @@
       // {
         __functor = _: x: import ./hjem-lib.nix {inherit x;};
       };
+
+    lib.hjemConfig = import ./hjem-config.nix;
   };
 }

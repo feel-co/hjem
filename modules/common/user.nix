@@ -9,6 +9,7 @@
   name,
   options,
   pkgs,
+  nixpkgs_path,
   ...
 }: let
   inherit (hjem-lib) envVarType listOrSingletonOf toEnv;
@@ -24,6 +25,7 @@
   fileTypeRelativeTo' = rootDir:
     attrsWith {
       elemType = hjem-lib.fileTypeRelativeTo {
+        inherit pkgs;
         inherit rootDir;
         clobberDefault = cfg.clobberFiles;
         clobberDefaultText = literalExpression "config.hjem.users.${name}.clobberFiles";
@@ -34,14 +36,15 @@ in {
   _class = "hjem";
 
   imports = [
-    # Makes "assertions" option available without having to duplicate the work
-    # already done in the Nixpkgs module.
-    (pkgs.path + "/nixos/modules/misc/assertions.nix")
+    (nixpkgs_path + "/nixos/modules/misc/assertions.nix")
   ];
 
   options = {
     enable =
-      mkEnableOption "home management for this user"
+      mkEnableOption ''
+        Home management for this user.
+        This has no effect with standalone usage
+      ''
       // {
         default = true;
         example = false;

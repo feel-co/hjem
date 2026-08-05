@@ -114,6 +114,7 @@
           utils
           ;
         osOptions = options;
+        nixpkgs_path = pkgs.path;
       };
     modules = concatLists [
       [
