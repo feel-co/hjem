@@ -9,9 +9,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "bb5965afe646b8c1055be3646b6df39e754d03a3",
-      "url": "https://github.com/finix-community/finix/archive/bb5965afe646b8c1055be3646b6df39e754d03a3.tar.gz",
-      "hash": "sha256-zz+eqC+AhSIDSSToDcAZp6bZyGtSs9D59K6Jjh+82n4="
+      "revision": "0650c9446d55b36a52e762b05810ed3cf6938ff3",
+      "url": "https://github.com/finix-community/finix/archive/0650c9446d55b36a52e762b05810ed3cf6938ff3.tar.gz",
+      "hash": "sha256-h/PEMhHgOz+CFMgNR11efeOBIe0q74LYCN8V3KvQifs="
     }
   },
   "version": 8
