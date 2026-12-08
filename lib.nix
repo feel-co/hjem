@@ -1,7 +1,4 @@
-{
-  lib,
-  pkgs,
-}: let
+{lib}: let
   inherit (builtins) elem isList match toJSON;
   inherit (lib.attrsets) filterAttrs;
   inherit (lib.lists) toList;
@@ -54,6 +51,7 @@ in rec {
     rootDir,
     clobberDefault,
     clobberDefaultText,
+    pkgs,
   }:
     submodule ({
       name,

@@ -9,7 +9,6 @@
 }: let
   inherit
     (builtins)
-    attrNames
     attrValues
     concatLists
     concatMap
@@ -115,6 +114,7 @@
           utils
           ;
         osOptions = options;
+        nixpkgs_path = pkgs.path;
       };
     modules = concatLists [
       [

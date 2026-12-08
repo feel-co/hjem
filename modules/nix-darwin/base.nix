@@ -6,7 +6,7 @@
   pkgs,
   ...
 }: let
-  inherit (builtins) attrValues concatLists concatMap filter getAttr head isAttrs toJSON;
+  inherit (builtins) attrValues concatLists concatMap filter getAttr isAttrs toJSON;
   inherit (hjem-lib) fileToJson;
   inherit (lib.attrsets) filterAttrs;
   inherit (lib.meta) getExe getExe';
@@ -90,6 +90,7 @@
         inherit hjem-lib pkgs;
         osConfig = config;
         osOptions = options;
+        nixpkgs_path = pkgs.path;
       };
     modules =
       concatLists
