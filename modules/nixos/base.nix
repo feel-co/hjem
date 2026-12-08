@@ -92,6 +92,7 @@
       // {
         inherit hjem-lib osConfig pkgs utils;
         osOptions = options;
+        nixpkgs_path = pkgs.path;
       };
     modules =
       concatLists
