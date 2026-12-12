@@ -56,10 +56,13 @@
       forAllSystems (system:
         import ./internal/formatter.nix (pkgsFor system));
 
-    hjem-lib = forAllSystems (system:
-      import ./lib.nix {
+    hjem-lib =
+      (import ./hjem-lib.nix {
         inherit (nixpkgs) lib;
-        pkgs = nixpkgs.legacyPackages.${system};
-      });
+      })
+      # allow using a different lib
+      // {
+        __functor = _: x: import ./hjem-lib.nix {inherit x;};
+      };
   };
 }
