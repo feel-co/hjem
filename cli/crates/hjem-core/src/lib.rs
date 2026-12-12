@@ -649,7 +649,7 @@ impl StandaloneCommand {
           let source = if no_flake {
             StandaloneSource::Config(home_nix)
           } else {
-            StandaloneSource::Flake(conf_dir)
+            StandaloneSource::Flake(conf_dir, None)
           };
           standalone_switch_from_source(
             source,
@@ -859,8 +859,7 @@ struct ResolvedManifest {
 enum StandaloneSource {
   Manifest(PathBuf),
   Config(PathBuf),
-  Flake(PathBuf),
-  FlakeWithAttr(String, Option<String>),
+  Flake(PathBuf, Option<String>),
 }
 
 impl StandaloneSource {
@@ -877,7 +876,7 @@ impl StandaloneSource {
     match (manifest, config, flake) {
       (Some(path), None, None) => Ok(Self::Manifest(path)),
       (None, Some(path), None) => Ok(Self::Config(path)),
-      (None, None, Some(flake)) => Ok(Self::FlakeWithAttr(flake, flake_attr)),
+      (None, None, Some(flake)) => Ok(Self::Flake(flake.into(), flake_attr)),
       _ => {
         Err(
           "Provide exactly one of --manifest, --config, or --flake for \
@@ -898,13 +897,10 @@ impl StandaloneSource {
         });
       },
       Self::Config(path) => eval_nix_config(path, impure)?,
-      Self::Flake(path) => {
+      Self::Flake(path, attr) => {
         let flake = path
           .to_str()
           .ok_or_else(|| "Invalid flake path".to_string())?;
-        eval_nix_flake(flake, None, impure)?
-      },
-      Self::FlakeWithAttr(flake, attr) => {
         eval_nix_flake(flake, attr.as_deref(), impure)?
       },
     };
@@ -2162,10 +2158,9 @@ fn write_last_source(
       format!("manifest={}\n", path.display())
     },
     StandaloneSource::Config(path) => format!("config={}\n", path.display()),
-    StandaloneSource::Flake(path) => format!("flake={}\n", path.display()),
-    StandaloneSource::FlakeWithAttr(flake, attr) => {
+    StandaloneSource::Flake(flake, attr) => {
       let attr = attr.as_deref().unwrap_or_default();
-      format!("flake={flake}\nflakeAttr={attr}\n")
+      format!("flake={}\nflakeAttr={attr}\n", flake.display())
     },
   };
   fs::write(path, content).map_err(|e| e.to_string())
