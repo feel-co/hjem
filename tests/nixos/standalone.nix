@@ -61,7 +61,7 @@
   flakeDir = pkgs.writeTextDir "flake.nix" ''
     {
       outputs = { self }: {
-        hjemConfigurations.${user}.manifest = {
+        hjemConfigurations.${user}.config.manifest = {
           version = 3;
           files = [
             {

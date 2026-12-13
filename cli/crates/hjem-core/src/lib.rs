@@ -1087,34 +1087,54 @@ fn eval_nix_flake(
   flake_attr: Option<&str>,
   impure: bool,
 ) -> Result<Value, String> {
-  let user = std::env::var("USER").unwrap_or_else(|_| "default".to_string());
-  let attr = flake_attr
-    .map(str::to_string)
-    .unwrap_or_else(|| format!("hjemConfigurations.\"{user}\""));
-  let full_ref = format!("{flake_ref}#{attr}");
+  let apply_function = {
+    let raw = include_str!("get_flake_attr.nix").to_string();
+    if let Some(attr) = flake_attr {
+      raw.replacen("@@ATTR@@", attr, 1)
+    } else {
+      let user = std::env::var("USER").map_err(|e| {
+        format!(
+          "Cannot read '$USER' for determining hjem config attribute.\n{e}"
+        )
+      })?;
+      let host = gethostname::gethostname();
+      raw
+        .replacen("@@HOSTNAME@@", &host.to_string_lossy(), 1)
+        .replacen("@@USERNAME@@", &user, 1)
+    }
+  };
+
   let mut cmd = ProcCommand::new("nix");
-  cmd
-    .args(["eval", "--json", "--apply", NIX_EVAL_WITH_CONTEXT])
-    .arg(full_ref);
+
+  cmd.args([
+    "eval",
+    &format!("{flake_ref}#."),
+    "--json",
+    "--apply",
+    &apply_function,
+  ]);
+
   if impure {
     cmd.arg("--impure");
   }
+
+  // TODO: these messages could be better
   let output = cmd.output().map_err(|e| {
     format!(
-      "failed to execute 'nix eval' for flake '{flake_ref}': {e}. Ensure Nix \
-       is installed and available in PATH"
+      "Failed to execute 'nix eval' for flake '{flake_ref}'.
+      Ensure Nix is installed and available in PATH.
+      {e}"
     )
   })?;
+
   if !output.status.success() {
-    return Err(format!(
-      "nix eval failed for flake '{}': {}\nHint: verify the flake output attr \
-       '{}' exists and evaluates to a manifest",
-      flake_ref,
+    Err(format!(
+      "nix eval failed for flake '{flake_ref}': {}",
       String::from_utf8_lossy(&output.stderr),
-      attr
-    ));
+    ))
+  } else {
+    realize_nix_evaluation(&output.stdout)
   }
-  realize_nix_evaluation(&output.stdout)
 }
 
 fn extract_manifest_json(value: Value) -> Result<Value, String> {
@@ -2290,7 +2310,7 @@ mod tests {
         None,
         Some("hjem.nix".into()),
         None,
-        Some("hjemConfigurations.alice.manifest".to_string()),
+        Some("hjemConfigurations.alice.config.manifest".to_string()),
       )
       .is_err()
     );

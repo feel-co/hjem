@@ -34,6 +34,19 @@
         pkgs = pkgsFor system;
       });
 
+    cli-checks = forAllSystems (system: let
+      pkgs = import nixpkgs {
+        inherit system;
+        overlays = [(final: _: {hjem = self.packages.${final.stdenv.system}.hjem;})];
+      };
+    in
+      import ./internal/checks.nix {
+        inherit pkgs self;
+      }
+      // import ./internal/finix-checks.nix {
+        inherit pkgs self finix;
+      });
+
     devShells = forAllSystems (system: {
       default = import ./internal/shell.nix (pkgsFor system);
       rust = import ./internal/rust-shell.nix (pkgsFor system);

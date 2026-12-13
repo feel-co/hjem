@@ -12,6 +12,7 @@ keywords               = ["hjem", "nix", "home", "user-home"]
 categories             = ["command-line-utilities"]
 
 [dependencies]
+gethostname = "1.1.0"
 jiff.workspace       = true
 pound.workspace      = true
 serde.workspace      = true
