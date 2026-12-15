@@ -16,4 +16,6 @@
   darwinModules = import ./modules/nix-darwin;
   finixModules = import ./modules/finix;
   shell = import ./internal/shell.nix pkgs;
+  rustShell = import ./internal/rust-shell.nix pkgs;
+  lib.hjemConfig = import ./hjem-config.nix;
 }

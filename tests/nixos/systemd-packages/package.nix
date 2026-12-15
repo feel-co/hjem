@@ -60,7 +60,7 @@
     };
   };
 
-  inherit (import ../../../lib.nix {inherit lib pkgs;}) fileToJson;
+  inherit (import ../../../hjem-lib.nix {inherit lib;}) fileToJson;
   files = lib.mapAttrs (_: fileToJson) evaluated.config.hjem.users.alice.xdg.config.files;
   linkCommands = lib.concatStringsSep "\n" (lib.mapAttrsToList (_: file: let
       target = lib.removePrefix "${configHome}/" file.target;

@@ -82,6 +82,13 @@ jobs:
 
     runs-on: ${{ matrix.os }}
     steps:
+      - uses: dorny/paths-filter@v4
+        id: changes
+        with:
+          filters: |
+            cli:
+              - 'cli/**'
+
       - name: Install Nix
         uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
         with:
@@ -96,4 +103,9 @@ jobs:
           persist-credentials: false
 
       - name: Build packages
-        run: nix build -L .#checks.${{ matrix.system }}.${{ matrix.test }}
+        run: |
+          if [ "${{ steps.changes.outputs.cli }}" == "true" ]; then
+            nix build -L .#cli-checks.${{ matrix.system }}.${{ matrix.test }}
+          else
+            nix build -L .#checks.${{ matrix.system }}.${{ matrix.test }}
+          fi

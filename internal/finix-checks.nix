@@ -5,7 +5,7 @@
 }: let
   testLib = import (finix + "/tests/lib") {
     inherit pkgs;
-    lib = pkgs.lib;
+    inherit (pkgs) lib;
   };
   hjemTest = test: testLib.mkTest test;
 

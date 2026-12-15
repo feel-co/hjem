@@ -7,6 +7,7 @@ pkgs.mkShell {
     clippy
     (rustfmt.override {asNightly = true;})
     taplo
+    rust-analyzer
 
     cargo-nextest
   ];
