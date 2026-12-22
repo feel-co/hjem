@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
 
       - name: "Install Nix"
-        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
 
       - name: "Evaluate formatting checks"
         run: |
@@ -43,7 +43,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Nix
-        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
 
       - name: Check Rust CLI
         run: |
