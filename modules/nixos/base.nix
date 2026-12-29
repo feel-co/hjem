@@ -265,6 +265,7 @@ in {
             requires = ["hjem-reload@%i.service"];
             unitConfig.RequiresMountsFor = homeDirectories;
             after = ["hjem-reload@%i.service"];
+            path = lib.optional config.nix.enable config.nix.package;
             scriptArgs = "%i";
             script = ''
               ${checkEnabledUsers}

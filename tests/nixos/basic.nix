@@ -62,12 +62,19 @@ in
       unrelatedSystem = "${baseSystem}/specialisation/unrelated";
     in ''
       machine.succeed("loginctl enable-linger alice")
+      machine.wait_for_unit("hjem.target")
       machine.wait_until_succeeds("systemctl --user --machine=alice@ is-active systemd-tmpfiles-setup.service")
 
       # Test file created by Hjem
       machine.succeed("[ -L ~alice/.config/foo ]")
       machine.succeed("[ -L ~alice/.config/bar.json ]")
       machine.succeed("[ -L ~alice/.config/baz.toml ]")
+
+      with subtest("State update registers GC roots for managed files"):
+          machine.succeed(
+              "nix-store --query --roots \"$(readlink ~alice/.config/foo)\" "
+              "| grep -F '/var/lib/hjem/gc-roots-alice/'"
+          )
 
       with subtest("Later generations retain unchanged linked sources across GC"):
           machine.succeed("${unrelatedSystem}/bin/switch-to-configuration test")
