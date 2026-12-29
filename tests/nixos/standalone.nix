@@ -26,6 +26,34 @@
       }
     ];
   };
+  configFileJson = (pkgs.formats.json {}).generate "hjem-standalone.json" {
+    manifest = {
+      version = 3;
+      files = [
+        {
+          type = "symlink";
+          source = "${configSource}";
+          target = "${userHome}/.config/standalone-test";
+        }
+      ];
+    };
+
+    packages = [packageOne];
+  };
+  invalidConfigFileJson = (pkgs.formats.json {}).generate "hjem-standalone-invalid.json" {
+    manifest = {
+      version = 3;
+      files = [
+        {
+          type = "symlink";
+          source = "${configSource}";
+          target = "${userHome}/.config/standalone-test";
+        }
+      ];
+    };
+
+    packages = ["/nix/store/invalid-store-path"];
+  };
   configFile = pkgs.writeText "hjem-standalone.nix" ''
     {
       manifest = {
@@ -104,6 +132,8 @@ in
             "hjem-standalone.nix".source = configFile;
             "hjem-standalone-alternate.nix".source = alternateConfigFile;
             "hjem-standalone-flake".source = flakeDir;
+            "hjem-standalone-config.json".source = configFileJson;
+            "hjem-standalone-config-invalid.json".source = invalidConfigFileJson;
           };
         };
       };
@@ -203,5 +233,19 @@ in
         machine.succeed("nix-collect-garbage")
         machine.fail(f"test -e {source}")
         machine.succeed(f"test -e {next_source}")
+
+      with subtest("Standalone switch evaluates hjem.json configs from store path"):
+        machine.fail("su - ${user} -c 'hjem standalone switch --store-path /etc/hjem-standalone-config.json'")
+        machine.succeed("su - ${user} -c 'hjem standalone switch --store-path $(readlink -f /etc/hjem-standalone-config.json)'")
+        machine.succeed("grep -q 'Hello config!' ${userHome}/.config/standalone-test")
+        machine.succeed("su - ${user} -c 'test \"$(~/.local/state/hjem/standalone/current-profile/bin/hjem-package-one)\" = package-one'")
+        machine.fail("su - ${user} -c 'test -e ~/.nix-profile/bin/hjem-package-one'")
+        machine.fail("su - ${user} -c 'test -e ~/.local/state/nix/profile/bin/hjem-package-one'")
+        machine.succeed("su - ${user} -c 'hjem standalone switch --rollback'")
+
+      with subtest("Standalone switch evaluates invalid hjem.json configs from store path"):
+        machine.fail("su - ${user} -c 'hjem standalone switch --store-path /etc/hjem-standalone-config-invalid.json'")
+        machine.fail("su - ${user} -c 'hjem standalone switch --store-path $(readlink -f /etc/hjem-standalone-config-invalid.json)'")
+        machine.fail("grep -q 'Hello config!' ${userHome}/.config/standalone-test")
     '';
   }
