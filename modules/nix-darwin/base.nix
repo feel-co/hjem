@@ -218,8 +218,8 @@ in {
     system.activationScripts = {
       hjem-activate-kick.text = mkAfter (
         concatMapAttrsStringSep "\n"
-        (u: _: ''
-          if uid="$(${getExe' pkgs.coreutils-full "id"} -u ${u} 2>/dev/null)"; then
+        (_: u: ''
+          if uid="$(${getExe' pkgs.coreutils-full "id"} -u ${u.user} 2>/dev/null)"; then
             /bin/launchctl kickstart -k "gui/''${uid}/${config.launchd.user.agents.hjem-activate.serviceConfig.Label}" 2>/dev/null || true
           fi
         '')
@@ -229,8 +229,8 @@ in {
       # Kick the user agent for every configured user at activation.
       applications.text = mkAfter (
         concatMapAttrsStringSep "\n"
-        (u: _: ''
-          if uid="$(${getExe' pkgs.coreutils-full "id"} -u ${u} 2>/dev/null)"; then
+        (_: u: ''
+          if uid="$(${getExe' pkgs.coreutils-full "id"} -u ${u.user} 2>/dev/null)"; then
             /bin/launchctl kickstart -k "gui/''${uid}/${config.launchd.user.agents.link-nix-apps.serviceConfig.Label}" 2>/dev/null || true
           fi
         '')
